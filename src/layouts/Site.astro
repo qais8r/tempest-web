@@ -6,6 +6,7 @@ import '@fontsource/manrope/latin-400.css';
 import '@fontsource/manrope/latin-500.css';
 import '../styles/global.css';
 import { site, url, preview } from '../lib/content';
+import FooterBotanical from '../components/FooterBotanical.astro';
 import Masthead from '../components/Masthead.astro';
 import ViewTransitions from '../components/ViewTransitions.astro';
 interface Props {
@@ -57,16 +58,7 @@ const currentYear = new Date().getFullYear();
                   </div>
                 </>
               </div>
-              <img
-                class="footer-tree"
-                draggable="false"
-                src={url('/footer-botanical.svg')}
-                alt=""
-                aria-hidden="true"
-                width="240"
-                height="250"
-                loading="lazy"
-              />
+              <FooterBotanical />
               <p>
                 {site.tagline.split(/\r?\n/).map((line, index) => (
                   <Fragment>
