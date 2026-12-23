@@ -11,6 +11,9 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        browser: [chromium, webkit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -25,14 +28,18 @@ jobs:
           key: public-covers-${{ runner.os }}-${{ hashFiles('scripts/prepare.mjs', 'scripts/images.mjs', 'package-lock.json') }}-${{ hashFiles('content/media/**/*.pdf') }}
           restore-keys: |
             public-covers-${{ runner.os }}-${{ hashFiles('scripts/prepare.mjs', 'scripts/images.mjs', 'package-lock.json') }}-
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm test
-      - run: npm run build
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:browser -- --project=${{ matrix.browser }}
+
+      # Run shared checks once on the faster browser job.
+      - name: Verify content, production build and draft exclusions
+        if: matrix.browser == 'chromium'
         env:
           BASE_PATH: /tempest-web
-      - run: npm run check
-      - name: Check production excludes test drafts
         run: |
+          npm run test:unit
+          npm run build
+          npm run check
           test ! -d dist/works/anatomy-of-quiet
           test ! -f dist/media/audio/sample-reading.mp3
           test ! -d dist/media/thumbnails

@@ -72,11 +72,14 @@ test('author search stays consistent after returning from an author profile', as
   await expect(page.locator('.author-directory-card:visible h3')).toHaveText('Riley Chen');
 });
 
-test('author search sits beside the desktop title and below it on mobile', async ({ page }) => {
+test('author search adapts to the viewport and stays put while filtering', async ({ page }) => {
+  const search = page.getByRole('searchbox', { name: 'Search authors' });
+  const clear = page.getByRole('button', { name: 'Clear search' });
+
   for (const width of [1280, 768, 720, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('authors/');
-    await expect(page.getByRole('searchbox', { name: 'Search authors' })).toBeVisible();
+    await expect(search).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
 
     const layout = await page.evaluate(() => {
@@ -106,17 +109,6 @@ test('author search sits beside the desktop title and below it on mobile', async
       expect(layout.count.top).toBeGreaterThan(layout.field.bottom);
       expect(layout.columns).toBe(2);
     }
-  }
-});
-
-test('author search keeps its geometry when typing and clearing', async ({ page }) => {
-  for (const width of [1280, 768, 720, 390]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto('authors/');
-    const search = page.getByRole('searchbox', { name: 'Search authors' });
-    const clear = page.getByRole('button', { name: 'Clear search' });
-    await expect(search).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
 
     const geometry = () =>
       page.locator('.author-search-field').evaluate((field) =>

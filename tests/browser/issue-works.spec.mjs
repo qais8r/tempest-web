@@ -1,35 +1,21 @@
 import { test, expect } from '@playwright/test';
 
-test('the homepage and issue use the same daily featured works', async ({ page }) => {
-  const featuredLinks = () =>
+test('the homepage and current issue agree on featured and companion works', async ({ page }) => {
+  const links = (section) =>
     page
-      .locator('.featured-works .work-card-link')
-      .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
-
-  await page.goto('');
-  const homepage = await featuredLinks();
-  await page.goto('issues/2026/');
-  const issue = await featuredLinks();
-
-  expect(homepage).toHaveLength(3);
-  expect(issue).toEqual(homepage);
-});
-
-test('the homepage and current issue show the same companion works', async ({ page }) => {
-  const companionLinks = () =>
-    page
-      .locator('.issue-works .work-card-link')
-      .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+      .locator(section + ' .work-card-link')
+      .evaluateAll((cards) => cards.map((card) => card.getAttribute('href')));
 
   await page.goto('');
   await expect(page.locator('.issue-works h2')).toHaveText('Companion works');
-  const homepage = await companionLinks();
+  const featured = await links('.featured-works');
+  const companions = await links('.issue-works');
+  expect(featured).toHaveLength(3);
+  expect(companions.length).toBeGreaterThan(0);
 
   await page.goto('issues/2026/');
-  const issue = await companionLinks();
-
-  expect(homepage.length).toBeGreaterThan(0);
-  expect(homepage).toEqual(issue);
+  expect(await links('.featured-works')).toEqual(featured);
+  expect(await links('.issue-works')).toEqual(companions);
 });
 
 test('work excerpts fill and clamp to three lines', async ({ page }) => {

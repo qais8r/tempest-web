@@ -30,7 +30,11 @@ The Build private preview action uploads an artifact inside this private reposit
 
 To move the website later, create a destination deploy key for the new hosting repository, update these variables and `BASE_PATH`, initialize its `gh-pages` branch, and select that branch in GitHub Pages settings. Run Publish website. If using a custom domain, add it in GitHub Pages and maintain the `CNAME` file as part of the build. Test old issue URLs and PDF downloads before retiring the former site.
 
-A source commit alone does not switch hosting. Keep `SOURCE_REF` pinned to the reviewed commit until an intentional code upgrade. Saving or uploading content does not deploy; publication remains an explicit action.
+## Publishing a source change
+
+When a push and deployment are approved, run `npm test` and `npm run check` locally while GitHub checks the same pushed `main` commit. The **Check website** workflow runs Chromium and WebKit in parallel. The Chromium job also verifies the production fixture build and draft exclusions.
+
+Wait for both local checks and the entire GitHub workflow to pass before setting `SOURCE_REF` to the full commit SHA and running **Publish website**. The publisher checks that result immediately. Starting it early will fail. For content-only changes, leave the verified pin in place.
 
 ## Upgrading existing editorial content
 
